@@ -15,7 +15,7 @@ bool is_banner(string s) {
 bool is_barcode(string s) {
     if (s.empty()) { return false; }
     for (size_t i = 0; i < s.size(); i++) {
-        if (!isdigit(s[i])) { return false; }
+        if (!isdigit((unsigned char)s[i])) { return false; }
     }
     return true;
 }

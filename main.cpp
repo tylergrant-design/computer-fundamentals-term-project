@@ -2,12 +2,8 @@
 // Brady Buffet B01000126
 
 #include <iostream>
-#include <fstream>
-#include <sstream>
 #include <string>
 #include <vector>
-#include <ctime>
-#include <cctype>
 #include "student.h"
 #include "globals.h"
 #include "helpers.h"
@@ -25,7 +21,6 @@ enum class CheckInResult { WrongMode, BadScan, NotRegistered, SaveFailed, Ok };
 Mode current_mode = Mode::Attendance;
 vector<Student> class_list;
 vector<RegisteredStudent> registered_list;
-// Attendance log tbd
 
 // ========== Set Operating Mode ==========
 /**
@@ -53,15 +48,10 @@ RegResult register_student(Student s, string barcode);
  */
 CheckInResult check_in(string barcode);
 
-// ========== Request Attendance ==========
-/**
- * @brief Request the attendance log.
- */
-void request_attendance();
-
 
 // ========== Main ==========
 int main() {
+    // load the csv files
     load_class_list();
     load_registered();
     sort_registered();
@@ -71,14 +61,52 @@ int main() {
     while(cout << "> ", getline(cin, line)) {
         line = trim(line);
         if (line.empty()) continue;
-        // handle command
-        // handle barcode
-        else cout << "Unknown input\n";
-
-        // Notes:
-        // must load the new registered file when exiting the registration mode
-        // barcode when a terminal line starts with isdigit(line[0])
-        // must validate barcode
+        // handle barcode entry
+        else if (is_barcode(line)) {
+            // register or check in the student depending on the mode
+            if (current_mode == Mode::Attendance) {
+                CheckInResult r = check_in(line);
+                if (r == CheckInResult::Ok) {
+                    RegisteredStudent* s = find_registered(line);
+                    cout << "Checked in " << s->getFirst() << " " << s->getLast() << "\n";
+                }
+                else if (r == CheckInResult::NotRegistered) cout << "Not Registered\n";
+                else if (r == CheckInResult::SaveFailed) cout << "Save Failed\n";
+            } else if (current_mode == Mode::Registration) {
+                if (search_registered(line)) {
+                    cout << "Already Registered\n";
+                    continue;
+                }
+                else if (!capture()) {
+                    cout << "Capture Failed\n";
+                    continue;
+                }
+                string first, last, banner;
+                if (!compile_DalCard(&first, &last, &banner)) {
+                    cout << "Image Read Failed\n";
+                    continue;
+                }
+                // register student
+                Student s(first, last, banner);
+                RegResult r = register_student(s, line);
+                if (r == RegResult::Ok) cout << "Registered " << first << " " << last << "\n";
+                else if (r == RegResult::NotInClassList) cout << "Not in class list\n";
+                else if (r == RegResult::SaveFailed) cout << "Save Failed\n";
+            } else if (current_mode == Mode::Request) {
+                cout << "Wrong Mode\n";
+            } else {
+                cout << "Unknown Command\n";
+            }
+        } else if (mode_selection(line)) continue;
+        // optional print attendance log
+        else if (current_mode == Mode::Request && (line == "print" || line == "Print" || line == "p" || line == "P")) {
+            // print attendance log
+            if (!print_attendance()) cout << "No attendance log for today\n";
+        }
+        // enter stop or end to quit the program
+        else if (line == "stop" || line == "Stop" || line == "s" || line == "S" ||
+            line == "end" || line == "End" || line == "e" || line == "E") break;
+        else cout << "Unknown Command\n";
     }
 }
 
@@ -88,14 +116,17 @@ bool mode_selection(string selection)
 {
     if (selection == "Attendance" || selection == "A" || selection == "a" || selection == "attendance") {
         current_mode = Mode::Attendance;
+        cout << "Mode -> Attendance\n";
         return true;
     }
     if (selection == "Registration" || selection == "R" || selection == "r"|| selection == "registration") {
         current_mode = Mode::Registration;
+        cout << "Mode -> Registration\n";
         return true;
     }
     if (selection == "Request" || selection == "Q" || selection == "q" || selection == "request") {
         current_mode = Mode::Request;
+        cout << "Mode -> Request\n";
         return true;
     }
     return false;
@@ -133,8 +164,4 @@ CheckInResult check_in(string barcode)
     if (s == nullptr) return CheckInResult::NotRegistered;
     if (save_attendance(*s)) return CheckInResult::Ok;
     return CheckInResult::SaveFailed;
-
 }
-
-// ========== Request Attendance ==========
-void request_attendance();

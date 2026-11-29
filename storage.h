@@ -22,3 +22,13 @@ bool save_registered(RegisteredStudent s);
  * @return false if failed to append.
  */
 bool save_attendance(RegisteredStudent s);
+/**
+ * @brief Helper function to get the attendance file for the day
+ * @returns The path to todays attendance log
+ */
+string attendance_file();
+/**
+ * @brief Prints attendance log
+ * @return false if today's file does not exist
+ */
+bool print_attendance();

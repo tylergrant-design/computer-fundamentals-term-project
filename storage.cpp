@@ -64,3 +64,19 @@ bool save_attendance(RegisteredStudent s)
     log.close();
     return log.good();
 }
+string attendance_file() {
+    time_t now = time(nullptr);
+    const tm* today = localtime(&now);
+    char date[11];
+    if (today == nullptr || strftime(date, sizeof(date), "%Y-%m-%d", today) == 0) return "";
+    return string("data/Attendance_") + date + ".txt";
+}
+bool print_attendance() {
+    string filename = attendance_file();
+    if (filename.empty()) return false;
+    ifstream log(filename);
+    if (!log) return false;
+    string row;
+    while (getline(log, row)) cout << row << "\n";
+    return true;
+}
