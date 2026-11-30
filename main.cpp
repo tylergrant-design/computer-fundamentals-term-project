@@ -83,24 +83,24 @@ int main()
         line = trim(line);
         if (line.empty())
             continue;
-        else if(line == "help" | line == "Help" | line == "h" | line == "H")
+        else if (line == "help" || line == "Help" || line == "h" || line == "H")
         {
-            cout << "Commands:\n" 
-                << "a | attendance          Attendance mode: scan a barcode to check-in\n"
-                << "r | registration        Registration mode: scan a barcode, then capture DalCard\n"
-                << "q | request             Request mode: view the attendance log\n"
-                << "p | print               print today's attendance log (request mode only)\n"
-                << "e | end | s | stop      quit the program\n";
+            cout << "Commands:\n"
+                 << "a | attendance          Attendance mode: scan a barcode to check-in\n"
+                 << "r | registration        Registration mode: scan a barcode, then capture DalCard\n"
+                 << "q | request             Request mode: view the attendance log\n"
+                 << "p | print               print today's attendance log (request mode only)\n"
+                 << "e | end | s | stop      quit the program\n";
             cout << "Current mode: ";
-            if(current_mode == Mode::Attendance)
+            if (current_mode == Mode::Attendance)
             {
                 cout << "attendance mode\n";
             }
-            else if(current_mode == Mode::Registration)
+            else if (current_mode == Mode::Registration)
             {
                 cout << "registration mode\n";
             }
-            else if(current_mode == Mode::Request)
+            else if (current_mode == Mode::Request)
             {
                 cout << "request mode\n";
             }
