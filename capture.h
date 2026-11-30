@@ -5,18 +5,17 @@
 using std::string;
 
 /**
- * @brief Open camera, show live preview.
- * SPACE to save the photo. ESC to cancel.
+ * @brief Take one photo with the camera and save it.
+ * No preview. Use test/camera_test.exe to check the camera position.
  * @param path The path to the image.
  * @returns true if a photo was saved.
-*/
+ */
 bool capture(string path = CAPTURE_PATH);
 /**
- * @brief Read the photo and extract first, last, and banner.
- * @param path The path to the image.
- * @param first Saves first name.
- * @param last Saves last name.
+ * @brief Read the photo and extract the banner number.
+ * The name comes from the class list, not the photo.
  * @param banner Saves banner number.
- * @return true if all 3 are set.
-*/
-bool compile_DalCard(string* first, string* last, string* banner, string path = CAPTURE_PATH);
+ * @param path The path to the image.
+ * @return true if a banner number was found.
+ */
+bool compile_DalCard(string *banner, string path = CAPTURE_PATH);

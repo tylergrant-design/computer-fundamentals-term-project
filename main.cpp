@@ -51,11 +51,12 @@ bool mode_selection(string selection);
 // ========== Register Student ==========
 /**
  * @brief Registers a student on the class list.
- * @param s The student to register.
+ * The name comes from the class list.
+ * @param banner The banner number read from the DalCard.
  * @param barcode The scanned barcode.
  * @return RegResult status.
  */
-RegResult register_student(Student s, string barcode);
+RegResult register_student(string banner, string barcode);
 
 // ========== Check-in Student ==========
 /**
@@ -107,23 +108,29 @@ int main()
                     cout << "Already Registered\n";
                     continue;
                 }
-                else if (!capture())
+                cout << "Hold the DalCard in front of the camera, then press Enter\n";
+                string wait;
+                getline(cin, wait);
+                cout << "Taking photo...\n";
+                if (!capture())
                 {
                     cout << "Capture Failed\n";
                     continue;
                 }
-                string first, last, banner;
+                string banner;
                 if (!compile_DalCard(&banner))
                 {
                     cout << "Image Read Failed\n";
                     continue;
                 }
-                Student s(first, last, banner);
-                RegResult r = register_student(s, line);
+                RegResult r = register_student(banner, line);
                 if (r == RegResult::Ok)
-                    cout << "Registered " << first << " " << last << "\n";
+                {
+                    RegisteredStudent *s = find_registered(line);
+                    cout << "Registered " << s->getFirst() << " " << s->getLast() << "\n";
+                }
                 else if (r == RegResult::NotInClassList)
-                    cout << "Not in class list\n";
+                    cout << "Not in class list (" << banner << ")\n";
                 else if (r == RegResult::SaveFailed)
                     cout << "Save Failed\n";
             }
@@ -186,15 +193,16 @@ bool mode_selection(string selection)
 }
 
 // ========== Register Student ==========
-RegResult register_student(Student s, string barcode)
+RegResult register_student(string banner, string barcode)
 {
     // WrongMode error check
     if (current_mode != Mode::Registration)
     {
         return RegResult::WrongMode;
     }
-    // NotInClassList error check
-    if (!search_class_list(s.getBanner()))
+    // NotInClassList error check. The name comes from the class list.
+    Student *s = find_class_list(banner);
+    if (s == nullptr)
     {
         return RegResult::NotInClassList;
     }
@@ -205,7 +213,7 @@ RegResult register_student(Student s, string barcode)
     }
 
     // Append an entry to the registered.csv
-    RegisteredStudent newReg(s, barcode);
+    RegisteredStudent newReg(*s, barcode);
     // Save and error check
     if (!save_registered(newReg))
     {

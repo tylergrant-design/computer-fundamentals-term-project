@@ -37,6 +37,12 @@ RegisteredStudent *find_registered(string barcode);
  */
 bool search_class_list(string banner);
 /**
+ * @brief Linear search in class_list by banner number.
+ * @param banner The banner number to search.
+ * @returns pointer to the student, or nullptr if not found.
+ */
+Student *find_class_list(string banner);
+/**
  * @brief Insertion sort of registered_list.
  * Sort by barcode.
  */

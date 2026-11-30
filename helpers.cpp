@@ -60,12 +60,16 @@ RegisteredStudent *find_registered(string barcode)
 }
 bool search_class_list(string banner)
 {
+    return find_class_list(banner) != nullptr;
+}
+Student *find_class_list(string banner)
+{
     for (size_t i = 0; i < class_list.size(); i++)
     {
         if (banner == class_list[i].getBanner())
-            return true;
+            return &class_list[i];
     }
-    return false;
+    return nullptr;
 }
 void sort_registered()
 {
