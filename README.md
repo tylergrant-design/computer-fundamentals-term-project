@@ -13,3 +13,4 @@ camera ──OpenCV──> cv::Mat ──imwrite──> images/capture.bmp
 ## General Decisions:
 * made registering students search slow O(n log n) because registration mode is use much less frequently
 * attendance mode / check-in should be fast and that is O(log n) for search
+* do not edt registered by hand or at least remember to add new lines

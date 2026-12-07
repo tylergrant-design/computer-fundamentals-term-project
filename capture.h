@@ -1,12 +1,12 @@
 #pragma once
 #include <string>
 #include "globals.h"
+#include "helpers.h"
 
 using std::string;
 
 /**
  * @brief Take one photo with the camera and save it.
- * No preview. Use test/camera_test.exe to check the camera position.
  * @param path The path to the image.
  * @returns true if a photo was saved.
  */

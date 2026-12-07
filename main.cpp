@@ -67,6 +67,12 @@ RegResult register_student(string banner, string barcode);
  */
 CheckInResult check_in(string barcode);
 
+// ========== Help ==========
+/**
+ * @brief display's help in the terminal
+ */
+void display_help();
+
 // ========== Main ==========
 int main()
 {
@@ -75,36 +81,24 @@ int main()
     load_registered();
     sort_registered();
 
+    // introduction print
+    cout << "DalCard Attendance: press h for help\n";
+
     // get terminal input
     string line;
-    cout << "DalCard Attendance: press h for help";
+
     while (cout << "> ", getline(cin, line))
     {
         line = trim(line);
         if (line.empty())
             continue;
+
+        // display help
         else if (line == "help" || line == "Help" || line == "h" || line == "H")
         {
-            cout << "Commands:\n"
-                 << "a | attendance          Attendance mode: scan a barcode to check-in\n"
-                 << "r | registration        Registration mode: scan a barcode, then capture DalCard\n"
-                 << "q | request             Request mode: view the attendance log\n"
-                 << "p | print               print today's attendance log (request mode only)\n"
-                 << "e | end | s | stop      quit the program\n";
-            cout << "Current mode: ";
-            if (current_mode == Mode::Attendance)
-            {
-                cout << "attendance mode\n";
-            }
-            else if (current_mode == Mode::Registration)
-            {
-                cout << "registration mode\n";
-            }
-            else if (current_mode == Mode::Request)
-            {
-                cout << "request mode\n";
-            }
+            display_help();
         }
+
         // handle barcode entry
         else if (is_barcode(line))
         {
@@ -115,7 +109,8 @@ int main()
                 if (r == CheckInResult::Ok)
                 {
                     RegisteredStudent *s = find_registered(line);
-                    cout << "Checked in " << s->getFirst() << " " << s->getLast() << "\n";
+                    cout << "Checked in " << s->getFirst() << " " << s->getLast() << " (" << s->getBanner() << ")\n";
+                    cout << "Saved to " << attendance_file() << "\n";
                 }
                 else if (r == CheckInResult::NotRegistered)
                     cout << "Not Registered\n";
@@ -142,14 +137,21 @@ int main()
                 string banner;
                 if (!compile_DalCard(&banner))
                 {
-                    cout << "Image Read Failed\n";
-                    continue;
+                    cout << "Type the banner number: ";
+                    getline(cin, banner);
+                    banner = trim(banner);
+                    if (!is_banner(banner))
+                    {
+                        cout << "Not a banner number\n";
+                        continue;
+                    }
                 }
                 RegResult r = register_student(banner, line);
                 if (r == RegResult::Ok)
                 {
                     RegisteredStudent *s = find_registered(line);
-                    cout << "Registered " << s->getFirst() << " " << s->getLast() << "\n";
+                    cout << "Registered " << s->getFirst() << " " << s->getLast() << " (" << s->getBanner() << ")\n";
+                    cout << "Saved to data/registered.csv\n";
                 }
                 else if (r == RegResult::NotInClassList)
                     cout << "Not in class list (" << banner << ")\n";
@@ -264,4 +266,29 @@ CheckInResult check_in(string barcode)
     if (save_attendance(*s))
         return CheckInResult::Ok;
     return CheckInResult::SaveFailed;
+}
+
+// ========== Help ==========
+void display_help()
+{
+    cout << "Commands:\n"
+         << "h | help                Prints the help table\n"
+         << "a | attendance          Attendance mode: scan a barcode to check-in\n"
+         << "r | registration        Registration mode: scan a barcode, then capture DalCard\n"
+         << "q | request             Request mode: view today's attendance log with p\n"
+         << "p | print               print today's attendance log (request mode only)\n"
+         << "e | end | s | stop      quit the program\n";
+    cout << "Current mode: ";
+    if (current_mode == Mode::Attendance)
+    {
+        cout << "attendance mode\n";
+    }
+    else if (current_mode == Mode::Registration)
+    {
+        cout << "registration mode\n";
+    }
+    else if (current_mode == Mode::Request)
+    {
+        cout << "request mode\n";
+    }
 }
