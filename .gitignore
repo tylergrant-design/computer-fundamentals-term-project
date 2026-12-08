@@ -5,7 +5,6 @@
 tests/
 
 # sensitive data
-data/
 images/
 
 # main build
