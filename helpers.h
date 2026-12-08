@@ -30,6 +30,13 @@ bool search_registered(string barcode);
  */
 RegisteredStudent *find_registered(string barcode);
 /**
+ * @brief Linear search in registered_list by banner number.
+ * Because we sort by barcode O(n) is best complexity.
+ * @param banner The banner number to search.
+ * @returns pointer to the student, or nullptr if not found.
+ */
+RegisteredStudent *find_registered_banner(string banner);
+/**
  * @brief Linear search to find banner number.
  * Because we sort by barcode O(n) is best complexity.
  * @param banner The banner number to search.

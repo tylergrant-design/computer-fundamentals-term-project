@@ -5,7 +5,7 @@ using namespace std;
 
 bool is_banner(string s)
 {
-    if (s.size() != 9)
+    if (s.size() != BANNER_LENGTH)
     {
         return false;
     }
@@ -55,6 +55,15 @@ RegisteredStudent *find_registered(string barcode)
             low = mid + 1;
         else
             high = mid - 1;
+    }
+    return nullptr;
+}
+RegisteredStudent *find_registered_banner(string banner)
+{
+    for (size_t i = 0; i < registered_list.size(); i++)
+    {
+        if (banner == registered_list[i].getBanner())
+            return &registered_list[i];
     }
     return nullptr;
 }

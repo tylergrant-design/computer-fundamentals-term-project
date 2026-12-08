@@ -1,4 +1,12 @@
-test/
+# local files
+.vscode/
+
+# testing folder
+tests/
+
+# sensitive data
+data/
 images/
-data/Attendance_*.txt
+
+# main build
 *.exe

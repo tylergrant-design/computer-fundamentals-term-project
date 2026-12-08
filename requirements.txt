@@ -1,0 +1,16 @@
+Language:  C++17
+Hardware:  USB camera, barcode scanner
+
+========== Windows ARM ==========
+clang               23.1.5
+OpenCV              5.0.0   (core, videoio, imgproc, imgcodecs)
+Tesseract           5.5.4
+Leptonica           1.87.0
+tesseract-data-eng  4.1.0   (eng.traineddata)
+
+========== Windows x64 ==========
+gcc
+OpenCV              5       (core, videoio, imgproc, imgcodecs)
+Tesseract           5
+Leptonica
+tesseract-data-eng          (eng.traineddata)
